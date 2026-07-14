@@ -1,0 +1,14 @@
+# config.py.template
+# このファイルを config.py にコピーし、お使いの接続情報に合わせて修正してください。
+
+# OpenAI互換APIのベースURL設定 (例: https://api.openai.com/v1 またはローカルAIサーバーのURL)
+AI_API_BASE_URL = "http://localhost:8000/v1"
+
+# API接続用のアクセスキー
+AI_API_KEY = "dummy-key"
+
+# 使用するLLMのモデル名 (例: gpt-3.5-turbo, qwen3.5-35b-a3b-it など)
+AI_MODEL_NAME = "gpt-3.5-turbo"
+
+# AIアシスタントのシステムプロンプト設定
+SYSTEM_PROMPT = "あなたは誠実で優秀なAIアシスタントです。常に日本語で丁寧に回答してください。"

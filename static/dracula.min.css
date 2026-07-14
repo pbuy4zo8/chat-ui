@@ -1,0 +1,72 @@
+/*
+  Ultimate Dracula Theme (Optimized for user's screenshot)
+*/
+
+.hljs {
+  color: #f8f8f2;
+  background: #282a36;
+}
+
+/* コメント：マイルドなグレー・斜体 */
+.hljs-comment,
+.hljs-quote {
+  color: #6272a4;
+  font-style: italic;
+}
+
+/* キーワード（var, function, for, return, import, as 等）：鮮やかなピンク */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag {
+  color: #ff79c6;
+}
+
+/* 関数名、クラス名、タグ名、ビルトイン：水色・シアン */
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.class_,
+.hljs-function,
+.hljs-name,
+.hljs-built_in,
+.hljs-section {
+  color: #8be9fd;
+}
+
+/* 文字列：明るい黄緑 */
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-meta .hljs-string {
+  color: #f1fa8c;
+}
+
+/* 数値、定数：明るい紫 */
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-meta {
+  color: #bd93f9;
+}
+
+/* 属性名、変数、真偽値（falseなど）、プロパティ：薄いオレンジ */
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-type {
+  color: #ffb86c;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
+}
+
+.hljs-link {
+  text-decoration: underline;
+  color: #8be9fd;
+}

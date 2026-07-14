@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat-UI</title>
+    <link rel="icon" type="image/png" href="./static/images/heart_plus.png">
+    <link rel="stylesheet" href="./static/style.css?v=1.3.9">
+    <link rel="stylesheet" href="./static/dracula.min.css?v=1.3.9">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="centered-layout">
+    <script>
+        // 画面のチラつき（テーマ・フォントサイズ）を防ぐためのインライン高速判定
+        (function() {
+            const savedTheme = localStorage.getItem('settings_theme') || 'light';
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+            }
+            const savedFontSize = localStorage.getItem('settings_font_size') || 'medium';
+            document.body.classList.add('font-size-' + savedFontSize);
+        })();
+    </script>
+    <div class="app-container">
+
+        <!-- Toggleable Sidebar -->
+        <aside class="sidebar collapsed" id="app-sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span class="label">新しいチャット</span>
+                </button>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="history-group">
+                    <h3>今日</h3>
+                    <div class="history-item" data-session-id="demo-1">
+                        <span class="history-icon"></span>
+                        <span class="label">PythonでのJSON読み込み</span>
+                    </div>
+                    <div class="history-item" data-session-id="demo-2">
+                        <span class="history-icon"></span>
+                        <span class="label">ビジネス英語の挨拶</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <!-- ユーザーメニューポップオーバー -->
+                <div class="user-menu-popover" id="user-menu-popover">
+                    <div class="popover-header" id="popover-header-trigger" style="cursor: pointer; transition: background-color 0.2s;">
+                        <div class="profile-avatar user-gradient-pb">AI</div>
+                        <div class="popover-user-info">
+                            <span class="user-name"></span>
+                        </div>
+                        <svg class="arrow-right" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </div>
+                    <div class="popover-divider"></div>
+                    <div class="popover-item" id="popover-other-trigger">
+                        <svg class="item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span class="item-label">設定</span>
+                    </div>
+                    <div class="popover-divider"></div>
+                    <div class="popover-item help-item-container">
+                        <svg class="item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/></svg>
+                        <span class="item-label">ヘルプ</span>
+                        <svg class="arrow-right" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        
+                        <!-- ヘルプサブポップオーバー (ホバーで右側に展開) -->
+                        <div class="help-submenu">
+                            <div class="submenu-item">
+                                <svg class="item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                <span class="item-label">利用規約</span>
+                            </div>
+                            <div class="submenu-item">
+                                <svg class="item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                <span class="item-label">プライバシーポリシー</span>
+                            </div>
+                            <div class="submenu-item">
+                                <svg class="item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="14" x="8" y="6" rx="4"/><path d="m19 7-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4M10 4l1.5 2M14 4L12.5 6"/></svg>
+                                <span class="item-label">バグの報告</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="popover-item logout-item">
+                        <svg class="item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                        <span class="item-label">ログアウト</span>
+                    </div>
+                </div>
+ 
+                <!-- ユーザートリガー領域 -->
+                <div class="user-profile" id="user-profile-trigger">
+                    <div class="profile-avatar user-gradient-pb">AI</div>
+                    <div class="profile-text-info">
+                        <span class="profile-name"></span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="main-content initial-state">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="toggle-sidebar-btn" id="toggle-sidebar" aria-label="Toggle Sidebar">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="nav-title">
+                        <span class="gradient-text">Chat-UI</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="chat-container" id="chat-messages">
+                <div class="welcome-screen">
+                    <h2>こんにちは、何かお手伝いしましょうか？</h2>
+                </div>
+            </div>
+
+            <div class="input-area-container">
+                <div class="input-wrapper">
+                    <button class="attach-btn" aria-label="Attach file" title="ファイルを添付">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                    <textarea id="chat-input" placeholder="メッセージを送信..." rows="1"></textarea>
+                    <button id="send-button" aria-label="Send message" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M3.4 20.4l17.45-7.48c.81-.35.81-1.49 0-1.84L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.06-.87.49-.87.99l.01 4.61c0 .71.73 1.2 1.39.92z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="footer-note">AIは不正確な情報を生成する可能性があります。重要な情報は確認してください。</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 設定モーダルウィンドウ (隔離配置) -->
+    <div id="settings-modal" class="settings-modal-overlay">
+        <div class="settings-modal-window">
+            <div class="settings-modal-header">
+                <h2>設定</h2>
+                <button id="close-settings-btn" class="close-modal-btn" aria-label="Close settings">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="settings-modal-body">
+                <!-- 左側サイドバー（タブ） -->
+                <div class="settings-tabs">
+                    <button class="settings-tab-btn active" data-tab="profile">
+                        <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+                        パーソナライズ
+                    </button>
+                    <button class="settings-tab-btn" data-tab="general">
+                        <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        その他
+                    </button>
+                </div>
+                <!-- 右側コンテンツエリア -->
+                <div class="settings-content">
+                    <!-- プロフィール＆パーソナライズパネル -->
+                    <div class="settings-panel active" id="panel-profile">
+                        <h3>パーソナライズ</h3>
+                        <div class="settings-form-group">
+                            <label for="setting-username">ユーザー名</label>
+                            <input type="text" id="setting-username" value="" placeholder="名前を入力してください">
+                        </div>
+                        <div class="settings-form-group" style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                            <label for="setting-theme">カラーテーマ</label>
+                            <select id="setting-theme">
+                                <option value="light" selected>ライトモード</option>
+                                <option value="dark">ダークモード</option>
+                            </select>
+                        </div>
+                        <div class="settings-form-group">
+                            <label for="setting-font-size">フォントサイズ</label>
+                            <select id="setting-font-size">
+                                <option value="small">小 (0.875rem)</option>
+                                <option value="medium" selected>中 (1rem)</option>
+                                <option value="large">大 (1.125rem)</option>
+                            </select>
+                        </div>
+                        <div class="settings-form-group" style="margin-bottom: 20px;">
+                            <label for="setting-system-prompt">システムプロンプト</label>
+                            <p class="settings-help-text">AIの挙動や前提知識を指定するプロンプトを上書きできます。</p>
+                            <textarea id="setting-system-prompt" placeholder="システムプロンプトを入力してください（例：あなたは親切で丁寧なAIアシスタントです）" rows="4" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background-color: var(--bg-sidebar); color: var(--text-primary); font-family: inherit; font-size: 0.9rem; resize: vertical; outline: none; transition: border-color 0.2s;"></textarea>
+                        </div>
+                        <!-- 最下部のスクロール余裕を確保するためのスペーサー -->
+                        <div style="height: 40px;"></div>
+                    </div>
+                    <!-- 設定（その他）パネル -->
+                    <div class="settings-panel" id="panel-general">
+                        <h3>その他</h3>
+                        <div class="settings-form-group">
+                            <label for="setting-lang">表示言語</label>
+                            <select id="setting-lang">
+                                <option value="ja" selected>日本語</option>
+                            </select>
+                        </div>
+                        <div class="settings-form-group">
+                            <label>会話データの管理</label>
+                            <p class="settings-help-text">すべてのチャット履歴を削除します。この操作は取り消せません。</p>
+                            <button class="settings-danger-btn" id="clear-all-sessions-btn" disabled>すべての会話履歴を削除</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script src="./static/highlight.min.js"></script>
+    <script src="./static/script.js?v=1.3.9"></script>
+</body>
+
+</html>
