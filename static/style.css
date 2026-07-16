@@ -776,7 +776,7 @@ body.dark-theme .message.user .content-container .fade-overlay {
     padding: 12px 16px;
     box-shadow: var(--shadow-premium);
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 12px;
     transition: all 0.3s ease;
 }
@@ -799,7 +799,6 @@ body.dark-theme .message.user .content-container .fade-overlay {
     cursor: pointer;
     transition: background 0.2s, color 0.2s;
     flex-shrink: 0;
-    margin-bottom: 2px; /* テキストエリアのベースラインと視覚的に中央を合わせるための微調整 */
 }
 
 .attach-btn:hover {
@@ -1081,6 +1080,10 @@ body.dark-theme .message.user .content-container .fade-overlay {
 }
 
 
+
+.modal-back-btn {
+    display: none;
+}
 
 /* ==========================================
    Settings Modal Window Styles
@@ -1541,4 +1544,279 @@ body.dark-theme .submenu-item:hover {
 
 body.dark-theme .submenu-item .item-icon {
     color: #9ca3af;
+}
+
+/* ==========================================
+   Responsive Mobile Styling (768px以下のモバイル用)
+   ========================================== */
+@media (max-width: 768px) {
+    /* 1. アプリコンテナ */
+    .app-container {
+        position: relative;
+    }
+
+    /* 2. サイドバーのモバイル重ね合わせ挙動 */
+    .sidebar {
+        position: absolute !important;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 999;
+        height: 100%;
+        background-color: var(--bg-sidebar);
+    }
+
+    .sidebar.collapsed {
+        width: 0 !important;
+        border-right-color: transparent !important;
+    }
+
+    .sidebar.collapsed .sidebar-header,
+    .sidebar.collapsed .sidebar-content,
+    .sidebar.collapsed .sidebar-footer {
+        display: none !important;
+    }
+
+    /* 3. メインコンテンツとトップナビ */
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    /* PC版と全く同じ透明なトグルボタンとロゴを、親のスタッキングコンテキストを抜けてサイドバー(z-index: 999)の上の最前面(z-index: 1000)に確実に重ねる */
+    .nav-left {
+        position: fixed !important;
+        top: 14px;
+        left: 20px !important;
+        z-index: 1000 !important; /* 最前面へ */
+    }
+
+    .toggle-sidebar-btn {
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        color: var(--text-secondary) !important;
+    }
+
+    /* 4. ウェルカム画面の最適化 */
+    .welcome-screen {
+        padding: 0 16px;
+    }
+
+    .welcome-screen h2 {
+        font-size: 1.8rem !important;
+        margin-bottom: 24px;
+        line-height: 1.4;
+        text-align: center;
+    }
+
+    /* 機能カードの並び */
+    .features-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .feature-card {
+        padding: 16px;
+    }
+
+    /* 5. メッセージ・吹き出しエリアのスマホ対応 */
+    .chat-container {
+        padding-top: 70px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .message {
+        padding: 16px 0;
+        max-width: 100%;
+    }
+
+    .message.user .content-container {
+        max-width: 90%;
+    }
+
+    .message.assistant .content-container {
+        max-width: 100%;
+    }
+
+    /* スマホ版ではコピーボタンを常時表示する */
+    .message-actions {
+        opacity: 1 !important;
+    }
+
+    /* 6. チャット入力部分のスマホ最適化 */
+    .input-area-container {
+        padding: 12px 16px 16px;
+    }
+
+    .input-wrapper {
+        border-radius: 20px;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    #chat-input {
+        font-size: 1rem; /* iOSでのフォーカス時ズーム防止に最低16px相当(1rem)を指定 */
+        padding: 4px 0;
+    }
+
+    /* 7. 設定モーダル（スマホ用ボトムシート・ドリルダウンUI） */
+    #settings-modal,
+    .settings-modal-overlay {
+        align-items: flex-end !important; /* 画面下揃えにしてボトムシート化 */
+    }
+
+    .settings-modal-window {
+        width: 100% !important;
+        height: 88vh !important; /* 画面の下から88%の高さまで引き上げ */
+        max-height: 88vh !important;
+        border-radius: 20px 20px 0 0 !important; /* 上部のみ丸角 */
+        border: none !important;
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.15) !important;
+        transform: translateY(100%) !important; /* 最初は画面下外側に隠す */
+        transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+        position: relative;
+    }
+
+    /* モーダル表示時に下からスライドアップ */
+    .settings-modal-overlay.open .settings-modal-window {
+        transform: translateY(0) !important;
+    }
+
+    /* モバイル設定モーダルのスマート1段ヘッダー設計 */
+    .settings-modal-header {
+        position: relative !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important; /* タイトルを中央揃え */
+        height: 56px !important;
+        padding: 0 16px !important;
+        border-bottom: 1px solid var(--border-color) !important;
+    }
+
+    .settings-modal-header h2 {
+        font-size: 1.1rem !important;
+        font-weight: 600 !important;
+        margin: 0 !important;
+        text-align: center !important;
+    }
+
+    .close-modal-btn {
+        position: absolute !important;
+        right: 16px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-back-btn {
+        position: absolute !important;
+        left: 12px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        color: #3b82f6; /* iOSらしい青色の矢印 */
+        cursor: pointer;
+        padding: 4px;
+        transition: color 0.2s;
+    }
+
+    .modal-back-btn.show {
+        display: flex !important;
+    }
+
+    .modal-back-btn svg {
+        width: 24px;
+        height: 24px;
+        stroke-width: 2.5px;
+    }
+
+    .settings-modal-body {
+        flex-direction: row; /* 横並び（ただし詳細画面は絶対配置で重ねる） */
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        height: calc(100% - 56px);
+    }
+
+    /* 左側設定グループ一覧（メインメニュー画面として全体表示） */
+    .settings-tabs {
+        width: 100% !important;
+        height: 100% !important;
+        border-right: none !important;
+        flex-direction: column !important;
+        padding: 16px !important;
+        gap: 12px !important;
+        background-color: var(--bg-main) !important;
+        overflow-y: auto;
+    }
+
+    /* メニュー項目をリスト形式に変更 */
+    .settings-tab-btn {
+        width: 100% !important;
+        padding: 14px 16px !important;
+        font-size: 0.95rem !important;
+        border-radius: 12px !important;
+        background-color: var(--bg-alt) !important;
+        border: 1px solid var(--border-color) !important;
+        color: var(--text-primary) !important;
+        display: flex !important;
+        align-items: center;
+        gap: 12px !important;
+        position: relative;
+        transition: background-color 0.2s;
+        justify-content: flex-start !important; /* 左寄せ */
+    }
+
+    /* 右端に詳細ページ進出矢印(›)を描画 */
+    .settings-tab-btn::after {
+        content: '\203A'; /* アロー › */
+        position: absolute;
+        right: 20px;
+        font-size: 1.5rem;
+        color: var(--text-muted);
+        line-height: 1;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    /* PC用のアクティブ表示はモバイルリストでは不要なのでリセット */
+    .settings-tab-btn.active {
+        background-color: var(--bg-alt) !important;
+        color: var(--text-primary) !important;
+        font-weight: 500 !important;
+    }
+
+    /* 右側詳細設定エリア（初期状態は右側画面外に隠す） */
+    .settings-content {
+        position: absolute !important;
+        top: 0;
+        left: 100% !important; /* 画面外の右側 */
+        width: 100% !important;
+        height: 100% !important;
+        z-index: 10 !important;
+        background-color: var(--bg-main) !important;
+        padding: 24px 16px 40px !important; /* 上部に24pxの余白を設けてヘッダー境界との窮屈さを解消 */
+        transition: left 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+        overflow-y: auto;
+    }
+
+    /* タブをクリックした際、詳細エリアが右から左へスライドイン */
+    .settings-content.mobile-open {
+        left: 0 !important;
+    }
+
+    /* 各フォームグループのタイトル（モバイル時非表示） */
+    .settings-panel h3 {
+        display: none !important;
+    }
 }

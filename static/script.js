@@ -565,6 +565,9 @@ document.addEventListener('DOMContentLoaded', () => {
             historyGroup.querySelectorAll('.history-item').forEach(item => item.classList.remove('active'));
         }
         renderSession('new-session');
+        if (window.innerWidth <= 768 && appSidebar) {
+            appSidebar.classList.add('collapsed');
+        }
     }
 
     // 会話セッション再描画
@@ -642,6 +645,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 historyGroup.querySelectorAll('.history-item').forEach(item => item.classList.remove('active'));
                 newItem.classList.add('active');
                 renderSession(sessionId);
+                if (window.innerWidth <= 768 && appSidebar) {
+                    appSidebar.classList.add('collapsed');
+                }
             });
         }
     }
@@ -657,6 +663,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     historyGroup.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
                     item.classList.add('active');
                     renderSession(sessionId);
+                    if (window.innerWidth <= 768 && appSidebar) {
+                        appSidebar.classList.add('collapsed');
+                    }
                 }
             }
         });
@@ -723,6 +732,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function openSettingsModal(defaultTab) {
         if (!settingsModal) return;
         
+        // モバイル時は設定モーダルを開く際に背後のサイドバーを自動で閉じる
+        if (window.innerWidth <= 768 && appSidebar) {
+            appSidebar.classList.add('collapsed');
+        }
+        
         // ポップオーバーを閉じる
         if (userMenuPopover && userMenuPopover.classList.contains('show')) {
             userMenuPopover.classList.remove('show');
@@ -745,6 +759,20 @@ document.addEventListener('DOMContentLoaded', () => {
         settingsModal.classList.remove('open');
         setTimeout(() => {
             settingsModal.style.display = 'none';
+            // モバイル詳細画面のスライド状態もクリアする
+            const settingsContent = document.querySelector('.settings-content');
+            if (settingsContent) {
+                settingsContent.classList.remove('mobile-open');
+            }
+            // ヘッダータイトルと戻るアローを初期状態にリセット
+            const modalTitle = document.getElementById('settings-modal-title');
+            if (modalTitle) {
+                modalTitle.textContent = '設定';
+            }
+            const modalBackBtn = document.getElementById('modal-back-btn');
+            if (modalBackBtn) {
+                modalBackBtn.classList.remove('show');
+            }
         }, 250);
     }
 
@@ -781,8 +809,43 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', () => {
             const tabName = btn.getAttribute('data-tab');
             switchTab(tabName);
+            
+            // モバイル時は詳細画面をスライドインさせ、ヘッダータイトル・戻るボタンを更新
+            const settingsContent = document.querySelector('.settings-content');
+            const modalTitle = document.getElementById('settings-modal-title');
+            const modalBackBtn = document.getElementById('modal-back-btn');
+            
+            if (window.innerWidth <= 768) {
+                if (settingsContent) {
+                    settingsContent.classList.add('mobile-open');
+                }
+                if (modalTitle) {
+                    // SVGアイコンを除外した純粋なテキストのみを取得
+                    modalTitle.textContent = btn.innerText.replace(/[\n\r]+/g, ' ').trim();
+                }
+                if (modalBackBtn) {
+                    modalBackBtn.classList.add('show');
+                }
+            }
         });
     });
+
+    // モバイル設定モーダルのヘッダー左端「戻る」ボタンのイベントハンドラ
+    const modalBackBtn = document.getElementById('modal-back-btn');
+    if (modalBackBtn) {
+        modalBackBtn.addEventListener('click', () => {
+            const settingsContent = document.querySelector('.settings-content');
+            const modalTitle = document.getElementById('settings-modal-title');
+            
+            if (settingsContent) {
+                settingsContent.classList.remove('mobile-open');
+            }
+            if (modalTitle) {
+                modalTitle.textContent = '設定';
+            }
+            modalBackBtn.classList.remove('show');
+        });
+    }
 
     // ポップオーバーメニューの項目と設定モーダルの連動
     const popoverHeaderTrigger = document.getElementById('popover-header-trigger');
@@ -943,4 +1006,41 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    // モバイル用：サイドバー展開時に裏側のメインコンテンツをタップしたら閉じる
+    const mobileMainContent = document.querySelector('.main-content');
+    if (mobileMainContent && appSidebar) {
+        mobileMainContent.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && !appSidebar.classList.contains('collapsed')) {
+                if (!e.target.closest('#toggle-sidebar')) {
+                    appSidebar.classList.add('collapsed');
+                }
+            }
+        });
+    }
+
+    // モバイル時のトグルボタン＆ロゴ（.nav-left）のスタッキングコンテキスト階層問題解決ロジック
+    const navLeft = document.querySelector('.nav-left');
+    const topNav = document.querySelector('.top-nav');
+    const appContainer = document.querySelector('.app-container');
+
+    function handleNavLeftPosition() {
+        if (!navLeft || !topNav || !appContainer) return;
+        
+        if (window.innerWidth <= 768) {
+            // モバイル時はスタッキングの壁を避けるため、.app-containerの直下に退避して最前面へ表示させる
+            if (navLeft.parentElement !== appContainer) {
+                appContainer.appendChild(navLeft);
+            }
+        } else {
+            // PC表示時は元の .top-nav 内に戻す
+            if (navLeft.parentElement !== topNav) {
+                topNav.appendChild(navLeft);
+            }
+        }
+    }
+
+    // 初期ロード時と画面リサイズ時に位置判定を実行
+    handleNavLeftPosition();
+    window.addEventListener('resize', handleNavLeftPosition);
 });
